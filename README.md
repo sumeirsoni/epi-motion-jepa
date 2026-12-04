@@ -1,6 +1,6 @@
 # Epi-MotionJEPA
 
-Can you replace SIGReg in MotionJEPA with EpiWM’s epiplexity regularizer when the world has visual distractors? MotionJEPA regularizes both frame embeddings and embeddings of the difference between consecutive frames. Epi rewards the model for preserving features that a frozen CNN can pick up from its inputs. [MotionJEPA paper](https://arxiv.org/abs/2609.23881) · [EpiWM](https://the-puzzler.github.io/blog/epiwm/)
+Can you replace SIGReg in [MotionJEPA](https://arxiv.org/abs/2609.23881) with [EpiWM](https://the-puzzler.github.io/blog/epiwm/)’s epiplexity regularizer when the world has visual distractors? MotionJEPA regularizes both frame embeddings and embeddings of the difference between consecutive frames. Epi rewards the model for preserving features that a frozen CNN can pick up from its inputs.
 
 On PushT with a fixed wood-texture background per rollout, MotionJEPA with SIGReg on both branches solved **187/250** starts. Putting Epi on the frame branch dropped success to **8/250**. Give only the frame Epi observer clean images during training, and success jumped to **196/250**, even though the world model still trained and planned on wood. That split points to what the observer was rewarding.
 
@@ -23,8 +23,8 @@ The first two rows share the same training wrapper, starts, goals, crops, reset 
 CEM scores candidate moves in the frame embedding. Changing the difference regularizer still changed what that frame embedding kept.
 
 - **Position got harder to recover.** On a 90/30 episode split for the ridge probes, decoding the agent and T-block positions from difference-Epi frame embeddings scored below the mean-prediction baseline on all four coordinates. The historical SIGReg checkpoint scored about 0.96 R² for agent position and 0.75 to 0.78 for block position.
-- **Rollouts lost to persistence at five steps.** Variance-normalized prediction error was 0.102 for difference Epi, compared with 0.096 for repeating the last observed embedding.
-- **Changing the wood moved the embeddings.** With the foreground held fixed, a crop swap produced a mean relative L2 shift of 1.36 for difference Epi and 1.21 for SIGReg.
+- **Difference Epi lost to persistence at five steps.** Its variance-normalized prediction MSE was 0.102 versus 0.096 for repeating the last observed embedding. SIGReg’s five-step error was about 20× lower than its own persistence baseline (0.014 vs. 0.292).
+- **Changing the wood moved the embeddings.** With the foreground held fixed, a crop swap produced a mean relative L2 shift of 1.36 for difference Epi and 1.21 for SIGReg. Mean cosine similarity between embeddings before and after the swap was 0.08 for difference Epi and 0.26 for SIGReg.
 
 What might explain it? Frame SIGReg encourages embeddings to spread out, and distinct wood crops can help satisfy that objective. The difference branch may help anchor the representation to motion. At the tested weight, the weighted difference-Epi gradient on fixed training batches was orders of magnitude smaller than the gradient from applying difference SIGReg to the same checkpoint and inputs. And the wood only cancels where pixels stay the same. At moving edges, the foreground covers and uncovers the texture.
 
