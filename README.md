@@ -23,8 +23,8 @@ The first two rows share the same training wrapper, starts, goals, crops, reset 
 CEM scores candidate moves in the frame embedding. Changing the difference regularizer still changed what that frame embedding kept.
 
 - **Position got harder to recover.** On a 90/30 episode split for the ridge probes, decoding the agent and T-block positions from difference-Epi frame embeddings scored below the mean-prediction baseline on all four coordinates. The historical SIGReg checkpoint scored about 0.96 R² for agent position and 0.75 to 0.78 for block position.
-- **Difference Epi lost to persistence at five steps.** Its variance-normalized prediction MSE was 0.102 versus 0.096 for repeating the last observed embedding. SIGReg’s five-step error was about 20× lower than its own persistence baseline (0.014 vs. 0.292).
-- **Changing the wood moved the embeddings.** With the foreground held fixed, a crop swap produced a mean relative L2 shift of 1.36 for difference Epi and 1.21 for SIGReg. Mean cosine similarity between embeddings before and after the swap was 0.08 for difference Epi and 0.26 for SIGReg.
+- **Difference Epi lost to persistence at five steps.** Its variance-normalized prediction MSE was 0.102 versus 0.096 for repeating the last observed embedding (whereas SIGReg’s five-step predictor beat persistence by ~20×: 0.014 vs. 0.286 in raw MSE).
+- **Changing the wood moved the embeddings.** With the foreground held fixed, a crop swap produced a mean relative L2 shift of 1.36 for difference Epi vs. 1.21 for SIGReg, and dropped mean cosine similarity to 0.08 vs. 0.26.
 
 What might explain it? Frame SIGReg encourages embeddings to spread out, and distinct wood crops can help satisfy that objective. The difference branch may help anchor the representation to motion. At the tested weight, the weighted difference-Epi gradient on fixed training batches was orders of magnitude smaller than the gradient from applying difference SIGReg to the same checkpoint and inputs. And the wood only cancels where pixels stay the same. At moving edges, the foreground covers and uncovers the texture.
 
