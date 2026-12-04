@@ -1,0 +1,8 @@
+__pycache__/
+.ruff_cache/
+.venv/
+outputs/
+*.ckpt
+*.pt
+*.h5
+*.h5.zst

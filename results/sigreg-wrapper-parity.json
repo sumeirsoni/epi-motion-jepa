@@ -1,0 +1,97 @@
+{
+  "status": "PASS",
+  "mode": "post-calibration initial model, actual trainer optimizer state, no updates to training model",
+  "precision": "bf16",
+  "gpu": "NVIDIA B300 SXM6 AC",
+  "loss_comparison": {
+    "loss_prediction": {
+      "native": 0.28347912430763245,
+      "wrapper": 0.28347912430763245,
+      "abs_diff": 0.0
+    },
+    "loss_sigreg_z": {
+      "native": 18.375,
+      "wrapper": 18.375,
+      "abs_diff": 0.0
+    },
+    "loss_sigreg_diff_image": {
+      "native": 17.875,
+      "wrapper": 17.875,
+      "abs_diff": 0.0
+    },
+    "loss_diff_image_latent_prediction": {
+      "native": 0.2542596459388733,
+      "wrapper": 0.2542596459388733,
+      "abs_diff": 0.0
+    },
+    "loss_image_reconstruction": {
+      "native": 0.03950493782758713,
+      "wrapper": 0.03950493782758713,
+      "abs_diff": 0.0
+    },
+    "loss_pose_probe_linear": {
+      "native": 0.7713631987571716,
+      "wrapper": 0.7713631987571716,
+      "abs_diff": 0.0
+    },
+    "loss_pose_probe_mlp": {
+      "native": 0.8419677019119263,
+      "wrapper": 0.8419677019119263,
+      "abs_diff": 0.0
+    },
+    "loss_pose_probe": {
+      "native": 0.8066654205322266,
+      "wrapper": 0.8066654205322266,
+      "abs_diff": 0.0
+    },
+    "loss": {
+      "native": 41.600528717041016,
+      "wrapper": 41.600528717041016,
+      "abs_diff": 0.0
+    }
+  },
+  "vector_comparison": {
+    "gradient": {
+      "norm_a": 455.5725290632431,
+      "norm_b": 455.57252912169065,
+      "cosine": 0.9999999999861762,
+      "relative_l2": 5.734911421388166e-06,
+      "max_abs_difference": 0.00048828125
+    },
+    "clipped_gradient": {
+      "norm_a": 0.9999999197358037,
+      "norm_b": 0.9999999198641021,
+      "cosine": 0.9999999999835109,
+      "relative_l2": 5.734912619942067e-06,
+      "max_abs_difference": 1.0717922123149037e-06
+    },
+    "optimizer_delta": {
+      "norm_a": 0.0,
+      "norm_b": 0.0,
+      "cosine": null,
+      "relative_l2": 0.0,
+      "max_abs_difference": 0.0
+    },
+    "supplemental_delta": {
+      "norm_a": 0.18167711329201947,
+      "norm_b": 0.18167711298367958,
+      "cosine": 0.9999999954666201,
+      "relative_l2": 9.53425104761653e-05,
+      "max_abs_difference": 5.109235644340515e-06
+    },
+    "optimizer_first_moment": {
+      "norm_a": 0.09999999345852349,
+      "norm_b": 0.0999999934713549,
+      "cosine": 0.9999999999825325,
+      "relative_l2": 5.7349142911540094e-06,
+      "max_abs_difference": 1.071803126251325e-07
+    },
+    "optimizer_second_moment": {
+      "norm_a": 4.3518553474536804e-05,
+      "norm_b": 4.3518553474537e-05,
+      "cosine": 0.9999999999997113,
+      "relative_l2": 1.5581348161542075e-08,
+      "max_abs_difference": 3.7793726481716305e-13
+    }
+  }
+}

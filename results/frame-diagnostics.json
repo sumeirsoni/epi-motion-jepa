@@ -1,0 +1,124 @@
+{
+  "method": {
+    "split": "same prior 90/30 probe episodes, model training overlap possible",
+    "ridge": "alpha 1, feature and target scaling from train only",
+    "positions": "512 canvas units",
+    "rollout": "FP32 eval mode, history 3, five source frames per step; MSE normalized by held-out true embedding variance around its mean",
+    "crop_swap": "same frames, changed episode crop ID; mask-verified unchanged foreground"
+  },
+  "probe": {
+    "epi": {
+      "r2": [
+        -0.9526738419910048,
+        -0.8326447915512447,
+        -0.7647376331914095,
+        -1.6670494313464648,
+        -0.9515006059828028,
+        -1.0495711244042853
+      ],
+      "mse": [
+        18930.58064378462,
+        17945.941265135887,
+        7797.597207834819,
+        13102.273119188569,
+        0.5524731648295668,
+        0.6354120513461416
+      ],
+      "n_frames": 1440
+    },
+    "sigreg": {
+      "r2": [
+        0.962321682168174,
+        0.9642543282765732,
+        0.7832424969925523,
+        0.7503004600039598,
+        -1.2849964181839075,
+        -0.6173242584142684
+      ],
+      "mse": [
+        365.2798633847907,
+        350.03494850109826,
+        957.7557980511415,
+        1226.6857645424968,
+        0.6468864006027433,
+        0.501406031971485
+      ],
+      "n_frames": 1440
+    }
+  },
+  "crop_swap": {
+    "epi": {
+      "n": 1408,
+      "relative_l2_mean": 1.3608936071395874,
+      "cosine_mean": 0.08024697750806808,
+      "relative_l2_median": 1.3863182067871094
+    },
+    "sigreg": {
+      "n": 1408,
+      "relative_l2_mean": 1.20708429813385,
+      "cosine_mean": 0.2565280795097351,
+      "relative_l2_median": 1.24452543258667
+    }
+  },
+  "rollout": {
+    "epi": {
+      "1": {
+        "n": 200,
+        "raw_mse": 0.01686941832304001,
+        "variance_normalized_mse": 0.0171305313706398,
+        "persistence_mse": 0.01744701713323593,
+        "persistence_variance_normalized_mse": 0.017717070877552032,
+        "cosine": 0.9934960007667542,
+        "target_variance": 0.9847574234008789
+      },
+      "5": {
+        "n": 200,
+        "raw_mse": 0.0977659597992897,
+        "variance_normalized_mse": 0.1018681451678276,
+        "persistence_mse": 0.09166786074638367,
+        "persistence_variance_normalized_mse": 0.09551417082548141,
+        "cosine": 0.9537290930747986,
+        "target_variance": 0.9597304463386536
+      },
+      "10": {
+        "n": 200,
+        "raw_mse": 0.17056237161159515,
+        "variance_normalized_mse": 0.1819722205400467,
+        "persistence_mse": 0.22879572212696075,
+        "persistence_variance_normalized_mse": 0.2441011220216751,
+        "cosine": 0.9148346185684204,
+        "target_variance": 0.9372989535331726
+      }
+    },
+    "sigreg": {
+      "1": {
+        "n": 200,
+        "raw_mse": 0.0022739367559552193,
+        "variance_normalized_mse": 0.002322255400940776,
+        "persistence_mse": 0.02872844971716404,
+        "persistence_variance_normalized_mse": 0.0293388981372118,
+        "cosine": 0.9988790154457092,
+        "target_variance": 0.9791932106018066
+      },
+      "5": {
+        "n": 200,
+        "raw_mse": 0.014017440378665924,
+        "variance_normalized_mse": 0.014288402162492275,
+        "persistence_mse": 0.28611138463020325,
+        "persistence_variance_normalized_mse": 0.2916420102119446,
+        "cosine": 0.9931002855300903,
+        "target_variance": 0.9810362458229065
+      },
+      "10": {
+        "n": 200,
+        "raw_mse": 0.045625220984220505,
+        "variance_normalized_mse": 0.04647393152117729,
+        "persistence_mse": 0.5649437308311462,
+        "persistence_variance_normalized_mse": 0.5754526853561401,
+        "cosine": 0.9774206280708313,
+        "target_variance": 0.9817379117012024
+      }
+    }
+  },
+  "rollout_clips": 200
+}
