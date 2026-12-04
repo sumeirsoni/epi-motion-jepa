@@ -1,39 +1,45 @@
-# PushT world-model experiments
+# Epi-MotionJEPA
 
-With a fixed wood-texture distractor in each PushT rollout, MotionJEPA solved **187 of 250 starts**. Replacing SIGReg on its difference-image branch with an epiplexity score reduced success to **10 of 250**. The two models used the same training wrapper and were evaluated on the same starts, goals, crops, reset seeds, and cross-entropy method (CEM) planner settings.
+Can you replace SIGReg in MotionJEPA with EpiWM’s epiplexity regularizer when the world has visual distractors? MotionJEPA regularizes both frame embeddings and embeddings of the difference between consecutive frames. Epi rewards the model for preserving features that a frozen CNN can pick up from its inputs. [MotionJEPA paper](https://arxiv.org/abs/2609.23881) · [EpiWM](https://the-puzzler.github.io/blog/epiwm/)
+
+On PushT with a fixed wood-texture background per rollout, MotionJEPA with SIGReg on both branches solved **187/250** starts. Putting Epi on the frame branch dropped success to **8/250**. Give only the frame Epi observer clean images during training, and success jumped to **196/250**, even though the world model still trained and planned on wood. That split points to what the observer was rewarding.
+
+The obvious next move was to put Epi on the difference branch. Where the scene stays still, subtracting consecutive frames cancels out the wood. But replacing difference SIGReg with Epi at `β_d = 0.1` dropped planning success to **10/250**. A separately trained difference-Epi model reached **207/250 at epoch 3** when both training and planning used clean images.
 
 ## Planning results
 
-Each final checkpoint below came from one training run. The panel was reused during development.
-
-| Frame regularizer | Difference regularizer | Observer input if using frame Epi | Wood success |
+| Frame regularizer | Difference regularizer | Frame Epi observer sees | Wood success |
 | --- | --- | --- | ---: |
-| SIGReg | SIGReg | | **187 / 250** |
-| SIGReg | Epi | | **10 / 250** |
-| Epi | SIGReg | Wood frames | 8 / 250 |
-| Epi | Epi | Wood frames | 6 / 250 |
-| Epi | SIGReg | Clean frames | **196 / 250** |
+| SIGReg | SIGReg | | **187 / 250 (74.8%)** |
+| SIGReg | Epi | | **10 / 250 (4.0%)** |
+| Epi | SIGReg | Wood frames | 8 / 250 (3.2%) |
+| Epi | Epi | Wood frames | 6 / 250 (2.4%) |
+| Epi | SIGReg | Clean frames | **196 / 250 (78.4%)** |
 
-The first two rows are the matched difference-branch comparison. The baseline solved 177 starts that the ablation missed. The reverse happened zero times. The estimated gap is 70.8 percentage points, with a paired-start bootstrap interval of 65.2–76.4 points. This interval measures variation across starts for these checkpoints. Each condition has one training seed.
+The first two rows share the same training wrapper, starts, goals, crops, reset seeds, and cross-entropy method (CEM) planner settings. SIGReg solved 177 starts that difference Epi missed. Difference Epi won zero. The gap was **70.8 percentage points** (paired-start bootstrap 95% interval, 65.2 to 76.4 points). Each condition uses one training seed, and the panel was reused during development.
 
-The last row changes what the frame regularizer can see from the first update. The world model still trains on wood frames, and CEM still plans on wood. The frame Epi observer receives the corresponding clean frames. Initial score calibration is rerun on that input pairing.
+## How the difference branch changed what the planner saw
 
-## What failed
+CEM scores candidate moves in the frame embedding. Changing the difference regularizer still changed what that frame embedding kept.
 
-The difference-branch change also affected the **frame embeddings** that CEM uses. On a 90/30 episode probe split, held-out linear decoding of agent and block position fell below the mean-prediction baseline for all four coordinates. With SIGReg on both branches, validation R² was about 0.96 for agent position and 0.75–0.78 for block position. The models both struggled with orientation. Swapping only the wood crop shifted the ablation’s frame embeddings more, and its five-step predictor was worse than persistence on variance-normalized MSE.
+- **Position got harder to recover.** On a 90/30 episode split for the ridge probes, decoding the agent and T-block positions from difference-Epi frame embeddings scored below the mean-prediction baseline on all four coordinates. The historical SIGReg checkpoint scored about 0.96 R² for agent position and 0.75 to 0.78 for block position.
+- **Rollouts lost to persistence at five steps.** Variance-normalized prediction error was 0.102 for difference Epi, compared with 0.096 for repeating the last observed embedding.
+- **Changing the wood moved the embeddings.** With the foreground held fixed, a crop swap produced a mean relative L2 shift of 1.36 for difference Epi and 1.21 for SIGReg.
 
-The clean-trained difference-Epi model solved 198/250 starts at epoch 2 and 207/250 at epoch 3 with clean evaluation images. Those runs change the background during both training and evaluation. They leave open which part of the wood setup drove the difference.
+What might explain it? Frame SIGReg encourages embeddings to spread out, and distinct wood crops can help satisfy that objective. The difference branch may help anchor the representation to motion. At the tested weight, the weighted difference-Epi gradient on fixed training batches was orders of magnitude smaller than the gradient from applying difference SIGReg to the same checkpoint and inputs. And the wood only cancels where pixels stay the same. At moving edges, the foreground covers and uncovers the texture.
 
-## Check the result
+The clean difference-Epi run solved 198/250 at epoch 2 and 207/250 at epoch 3. That narrows the problem to the wood setup at this weight. A weight sweep with the wood held fixed would test whether a stronger difference-Epi gradient is enough to recover planning performance.
 
-Python 3.10+ is enough to check the published outcomes and recover the paired counts:
+## Reproduce and inspect
+
+Use Python 3.10 or later to recompute the paired counts from the saved outcomes.
 
 ```bash
 python3 src/compare.py results/wood-sigreg.json results/wood-diff-epi.json
 ```
 
-- [Setup and run commands](docs/reproduce.md) cover the matched SIGReg and difference-Epi training runs and the audited CEM evaluator.
-- [Result files](results/README.md) document the per-start data and the frozen-checkpoint diagnostics.
-- [Epi score](src/epi_score.py) fits a ridge readout from a frozen random CNN to the model embeddings. The training objective rewards a large score relative to its initial value.
+- [Training and evaluation](docs/reproduce.md) covers the matched SIGReg and difference-Epi runs and the audited CEM evaluator.
+- [Result files](results/README.md) document the per-start outcomes and checkpoint diagnostics.
+- [Epiplexity score](src/epi_score.py) implements the ridge readout from frozen CNN features to model embeddings.
 
-The planning backbone and wood augmentation come from [MotionJEPA](https://arxiv.org/abs/2609.23881) and its [official downstream code](https://github.com/vivoTechResearch/motionjepa). The Epi objective follows [EpiWM](https://the-puzzler.github.io/blog/epiwm/). The experiments use the [LeWorldModel PushT dataset](https://huggingface.co/datasets/quentinll/lewm-pusht).
+The experiments use the [official MotionJEPA planning code](https://github.com/vivoTechResearch/motionjepa) and the [LeWorldModel PushT dataset](https://huggingface.co/datasets/quentinll/lewm-pusht).
