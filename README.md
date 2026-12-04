@@ -1,4 +1,4 @@
-# PushT world-model ablations
+# PushT world-model experiments
 
 With a fixed wood-texture distractor in each PushT rollout, MotionJEPA solved **187 of 250 starts**. Replacing SIGReg on its difference-image branch with an epiplexity score reduced success to **10 of 250**. The two models used the same training wrapper and were evaluated on the same starts, goals, crops, reset seeds, and cross-entropy method (CEM) planner settings.
 
