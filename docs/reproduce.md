@@ -9,7 +9,7 @@ With Epi enabled, a frozen CNN maps each difference image to 192 features. The r
 Use a CUDA-capable Linux host and follow the [official MotionJEPA planning instructions](https://github.com/vivoTechResearch/motionjepa#installation-and-data) for the environment and EGL. The experiment used Python 3.11, CUDA 13.0 PyTorch 2.12.0, torchvision 0.27.0, Lightning 2.6.5, stable-worldmodel 0.1.1, and stable-pretraining 0.1.7.
 
 ```bash
-export PORTFOLIO="$PWD" # from this repository
+export REPO_ROOT="$PWD" # from this repository
 git clone https://github.com/vivoTechResearch/motionjepa.git ../motionjepa
 export MOTIONJEPA_REPO="$(cd ../motionjepa && pwd)"
 cd "$MOTIONJEPA_REPO"
@@ -38,7 +38,7 @@ Run the two-step smoke test first. It checks tensor alignment and captures early
 ```bash
 SMOKE=1 PUSHT_BACKGROUND=wood PUSHT_DIFFERENCE_REG=epi \
   MOTION_JEPA_LOG_ROOT="$STABLEWM_HOME/pusht-smoke" \
-  python "$PORTFOLIO/src/train_ablation.py"
+  python "$REPO_ROOT/src/train_ablation.py"
 ```
 
 Then train each arm in its own output directory:
@@ -47,7 +47,7 @@ Then train each arm in its own output directory:
 for regularizer in sigreg epi; do
   PUSHT_BACKGROUND=wood PUSHT_DIFFERENCE_REG="$regularizer" \
     MOTION_JEPA_LOG_ROOT="$STABLEWM_HOME/pusht-$regularizer" \
-    python "$PORTFOLIO/src/train_ablation.py"
+    python "$REPO_ROOT/src/train_ablation.py"
 done
 ```
 
@@ -61,8 +61,8 @@ Point to the upstream export's `weights.pt` (next to its `config.json`). Use a d
 export PUSHT_CHECKPOINT=/absolute/path/to/exported/weights.pt
 export PUSHT_EVAL_OUTPUT="$STABLEWM_HOME/eval-wood-epi"
 export PUSHT_BACKGROUND=wood
-SMOKE_EVAL=1 python "$PORTFOLIO/src/eval_cem.py"
-EPOCH=10 python "$PORTFOLIO/src/eval_cem.py"
+SMOKE_EVAL=1 python "$REPO_ROOT/src/eval_cem.py"
+EPOCH=10 python "$REPO_ROOT/src/eval_cem.py"
 ```
 
 The full evaluator checks the 250 dataset rows, start indices, and reset seeds against the saved baseline. The goal offset is 25 steps and the evaluation budget is 50. CEM uses a five-model-step horizon with five actions per block, 300 sampled sequences, 30 elites, and 30 optimization iterations. The audit checks the action normalization against the dataset and confirms the same crop is applied to inputs and goals. Select `PUSHT_BACKGROUND=clean` to run the same physical tasks with clean images.
@@ -75,7 +75,7 @@ From the upstream checkout with the environment above, run:
 
 ```bash
 export MOTION_JEPA_LOG_ROOT="$STABLEWM_HOME/runs/hybrid"
-python "$PORTFOLIO/src/train.py" --config "$PORTFOLIO/configs/hybrid.yaml"
+python "$REPO_ROOT/src/train.py" --config "$REPO_ROOT/configs/hybrid.yaml"
 ```
 
 The three-epoch configs stop training after the third epoch, with the ten-epoch scheduler intact. The hybrid adds 0.1 times the native difference SIGReg contribution. Early batches and every 10,000th training batch include a weighted Diff-Epi gradient measurement before clipping. Use EPOCH=3 when evaluating the resulting checkpoint.
