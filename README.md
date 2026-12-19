@@ -4,7 +4,7 @@ This repository combines MotionJEPA's frame and difference branches with EpiWM's
 
 Frame Epi scored **8/250** on wood with a wood observer and **196/250** with a clean observer from initialization. Difference Epi at β_d = 0.1 scored **10/250** when trained and evaluated on wood and **230/250 (92%)** when trained and evaluated clean. Static wood cancels at pixels that stay fixed across frames. Moving edges can reveal or cover texture.
 
-*Blog post forthcoming.*
+*Blog post soon.*
 
 ## Key findings
 
