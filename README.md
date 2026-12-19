@@ -68,6 +68,8 @@ The complete metrics are in [frame-diagnostics.json](results/diagnostics/frame-d
 
 ## Reproduction
 
+Use [src/train.py](src/train.py) to launch a training configuration and [src/eval_cem.py](src/eval_cem.py) to evaluate a checkpoint.
+
 Set up CUDA, the pinned MotionJEPA checkout, and the PushT dataset using [the reproduction guide](docs/reproduce.md). From the upstream checkout, with PORTFOLIO and the data paths set as described there:
 
 ```bash
@@ -79,3 +81,7 @@ PUSHT_BACKGROUND=wood EPOCH=10 python "$PORTFOLIO/src/eval_cem.py"
 ```
 
 Use the export's weights.pt and adjacent config.json for evaluation. The guide lists the inputs for the state probes, rollout, wood swap, and embedding geometry scripts. Run `python results/build_tables.py --check` from this repository to verify the planning tables against the JSONs.
+
+## License
+
+The code in this repository is available under the [MIT License](LICENSE). The upstream MotionJEPA checkout and PushT dataset retain their own terms.

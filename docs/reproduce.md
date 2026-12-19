@@ -27,6 +27,10 @@ Get `pusht_expert_train.h5` from the [dataset release](https://huggingface.co/da
 
 The [recorded BF16 parity check](../results/diagnostics/sigreg-wrapper-parity.json) compared the original experiment wrapper with the authors’ forward pass. The loss terms matched and the full pre-clipping gradient differed by about $5.7 \times 10^{-6}$ in relative L2. The scheduled first update had zero learning rate. A supplemental nonzero-learning-rate update had relative L2 difference below $10^{-4}$.
 
+## Dataset loading and wood backgrounds
+
+The pinned MotionJEPA checkout loads the PushT dataset through stable-worldmodel. Its wood augmentation code applies an episode-specific crop during training and planning. This repository configures those upstream components through the training wrappers and the CEM evaluator. The `src/data/` package marks that boundary.
+
 ## Train
 
 Run the two-step smoke test first. It checks tensor alignment and captures early weighted gradients.
