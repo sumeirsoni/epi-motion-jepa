@@ -1,0 +1,12 @@
+# Install the matching CUDA wheel build for torch and torchvision.
+torch==2.12.0
+torchvision==0.27.0
+lightning==2.6.5
+stable-worldmodel==0.1.1
+stable-pretraining==0.1.7
+hydra-core==1.3.2
+PyYAML==6.0.2
+numpy
+h5py
+hdf5plugin
+scikit-learn

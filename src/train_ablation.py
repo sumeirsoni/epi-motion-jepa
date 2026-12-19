@@ -13,7 +13,7 @@ import torch
 import torch.nn.functional as F
 from hydra import compose, initialize_config_dir
 
-from epi_score import Reservoir, epiplexity
+from losses.epi_score import Reservoir, epiplexity
 
 repo = Path(os.environ["MOTIONJEPA_REPO"]).resolve(strict=True)
 sys.path.insert(0, str(repo))
@@ -27,8 +27,13 @@ BACKGROUND = os.environ.get("PUSHT_BACKGROUND", "wood")
 if BACKGROUND not in {"wood", "clean"}:
     raise ValueError("PUSHT_BACKGROUND must be wood or clean")
 DIFFERENCE_REGULARIZER = os.environ.get("PUSHT_DIFFERENCE_REG", "epi")
-if DIFFERENCE_REGULARIZER not in {"epi", "sigreg"}:
-    raise ValueError("PUSHT_DIFFERENCE_REG must be epi or sigreg")
+if DIFFERENCE_REGULARIZER not in {"epi", "sigreg", "hybrid"}:
+    raise ValueError("PUSHT_DIFFERENCE_REG must be epi, sigreg, or hybrid")
+BETA = float(os.environ.get("BETA_D", "0.1"))
+EPOCHS = int(os.environ.get("PUSHT_EPOCHS", "10"))
+OBSERVER = os.environ.get("PUSHT_DIFF_OBSERVER", "matched")
+if EPOCHS not in {3, 10} or OBSERVER not in {"matched", "clean"}:
+    raise ValueError("Expected 3 or 10 epochs and a matched or clean observer")
 SMOKE = os.environ.get("SMOKE") == "1"
 state = {
     "sd0": None,
@@ -115,6 +120,8 @@ def wrapped_forward(module, batch, stage, cfg):
         state["diff_target"] = y
         return y
 
+    clean_pixels = batch["pixels"]
+
     def regularize(z):
         if z.shape[-1] != 8:
             assert torch.equal(z, state["frame_target"].transpose(0, 1))
@@ -133,7 +140,7 @@ def wrapped_forward(module, batch, stage, cfg):
             return oldsig(z)
         score = epiplexity(
             target.reshape(-1, 8).float(),
-            x.reshape(-1, 3, 112, 112).float(),
+            (delta(clean_pixels, cfg) if OBSERVER == "clean" else x).reshape(-1, 3, 112, 112).float(),
             diff_reservoir,
         ).float()
         assert torch.isfinite(score) and state["sd0"] > 0
@@ -144,7 +151,12 @@ def wrapped_forward(module, batch, stage, cfg):
             on_epoch=True,
             sync_dist=True,
         )
-        return -(0.1 / float(cfg.loss.weights.sigreg_diff_image)) * score / state["sd0"]
+        epi = -(BETA / float(cfg.loss.weights.sigreg_diff_image)) * score / state["sd0"]
+        state["diff_epi_loss"] = epi
+        if DIFFERENCE_REGULARIZER == "hybrid":
+            with torch.random.fork_rng(devices=[z.device.index]):
+                return epi + 0.1 * oldsig(z)
+        return epi
 
     state["frame_sigreg_calls"] = state["difference_regularizer_calls"] = 0
     module.model.encode = checked_encode
@@ -189,6 +201,12 @@ def wrapped_forward(module, batch, stage, cfg):
                     ).detach()
                 ),
             }
+            if DIFFERENCE_REGULARIZER != "sigreg":
+                weighted_epi = cfg.loss.weights.sigreg_diff_image * state["diff_epi_loss"]
+                row["loss_diff_epi_weighted"] = float(weighted_epi.detach())
+                row["diff_epi_grad_on_diff_encoder"] = getnorm(
+                    weighted_epi, list(module.model.diff_encoder.parameters())
+                )
             if state["steps"] < 3:
                 dp = list(module.model.diff_encoder.parameters())
                 fp = list(module.model.encoder.parameters())
@@ -216,6 +234,7 @@ def wrapped_forward(module, batch, stage, cfg):
     finally:
         module.model.encode = oldenc
         module.model.encode_diff = olddiff
+        state.pop("diff_epi_loss", None)
         module.sigreg.forward = oldsig
         state.update(
             diff_pixels=None, diff_target=None, encoded_wood=None, frame_target=None
@@ -237,6 +256,7 @@ def full_fit(trainer, module, *args, **kwargs):
                 for k, v in batch.items()
             }
             batch["action"] = torch.nan_to_num(batch["action"], 0.0)
+            clean_pixels = batch["pixels"]
             if BACKGROUND == "wood":
                 batch["pixels"] = author.add_static_episode_wood_torch(
                     batch["pixels"],
@@ -262,7 +282,7 @@ def full_fit(trainer, module, *args, **kwargs):
                 assert tuple(x.shape[-3:]) == (3, 112, 112) and d.shape[-1] == 8
                 s = epiplexity(
                     d.reshape(-1, 8).float(),
-                    x.reshape(-1, 3, 112, 112).float(),
+                    (delta(clean_pixels, module.cfg) if OBSERVER == "clean" else x).reshape(-1, 3, 112, 112).float(),
                     diff_reservoir,
                 )
                 for k, v in module.model.named_buffers():
@@ -292,7 +312,7 @@ def full_fit(trainer, module, *args, **kwargs):
     )
     cal = {
         "beta_z": None,
-        "beta_d": 0.1 if DIFFERENCE_REGULARIZER == "epi" else None,
+        "beta_d": BETA if DIFFERENCE_REGULARIZER != "sigreg" else None,
         "S0": frame_initial_score,
         "SD0": state["sd0"],
         "frame_scores": fs,
@@ -311,6 +331,25 @@ def full_fit(trainer, module, *args, **kwargs):
     )
     print("SIGREG_DIFF_EPI_CALIBRATION", json.dumps(cal), flush=True)
     del it
+    if EPOCHS == 3:
+        from lightning.pytorch.callbacks import ModelCheckpoint
+
+        class StopAfterThirdEpoch(pl.Callback):
+            def on_train_epoch_end(self, trainer, pl_module):
+                if trainer.current_epoch == 2:
+                    trainer.should_stop = True
+
+        for callback in trainer.callbacks:
+            if isinstance(callback, ModelCheckpoint):
+                callback._every_n_epochs = 3
+                callback.save_last = False
+            if isinstance(callback, author.SavePretrainedCallback):
+                export = callback.on_train_epoch_end
+                callback.on_train_epoch_end = (
+                    lambda trainer, module, export=export:
+                    export(trainer, module) if trainer.current_epoch == 2 else None
+                )
+        trainer.callbacks.append(StopAfterThirdEpoch())
     result = original_fit(trainer, module, *args, **kwargs)
     report = {
         "smoke": SMOKE,

@@ -1,0 +1,345 @@
+{
+  "method": {
+    "inputs": "Three identical fixed training-split batches; per clip authors wood with the same original episode crop held fixed across all four frames. Signed consecutive differences resized bilinearly to 112x112.",
+    "model": "Actual encode_diff output [64,3,8], inference/evaluation mode, FP32, identical grouping and inputs for all checkpoints.",
+    "grouping": "Each batch independently pools 64 clips and three temporal differences to n=192. Sample variability is reported as all three batches.",
+    "effective_rank": "Entropy effective rank exp(-sum p_i log p_i), p_i=lambda_i/sum(lambda), lambda_i are eigenvalues of centered 8x8 covariance with divisor n; unnormalized embeddings. Undefined if all eigenvalues zero.",
+    "cosine": "Mean over ordered off-diagonal pairs of uncentered embedding vectors; excludes vectors with L2 <= 1e-12 and reports their count. Undefined with fewer than two nonzero vectors.",
+    "interpretation": "No prespecified collapse threshold. Effective rank alone is invariant to common scaling and does not identify task-state information or prove collapse."
+  },
+  "models": {
+    "hybrid_epoch3": {
+      "checkpoint": "<scratch>/epiwm-motionjepa-runs/diagnostics/pusht-authorwood-hybrid-diff/50p0/full/2026-12-18_03-28_pusht_sigreg_diffepi_authorwood_wood_diffimg/checkpoints/checkpoints/pretrained_epoch_0003/weights.pt",
+      "sha256": "110f3d8f6eec7b9e5e5c4176a33e509878ff19dcfe1bc67ff5f99155d6544179",
+      "rows": [
+        {
+          "batch": 0,
+          "condition": "wood",
+          "input_sha256": "28bbad6e875ea62a6de6e88fd0e34632660d5ad64005b97852f34f6dcbe5768a",
+          "sample_count": 192,
+          "coordinate_std": [
+            57.133118739828,
+            57.438623240850504,
+            52.98493105830661,
+            56.17920472594687,
+            57.6056661269919,
+            44.435606058887906,
+            56.65531782084117,
+            51.33162349124673
+          ],
+          "mean_coordinate_std": 54.22051140786246,
+          "min_coordinate_std": 44.435606058887906,
+          "max_coordinate_std": 57.6056661269919,
+          "mean_embedding_norm": 118.25782178101055,
+          "mean_vector_norm": 56.222097586856854,
+          "centered_covariance_eigenvalues": [
+            1199.9264356516992,
+            1340.9632878585269,
+            2055.2310995466382,
+            2859.4035211894993,
+            3393.936734251406,
+            3645.5299486561503,
+            4101.134102173511,
+            5068.46599369236
+          ],
+          "entropy_effective_rank": 7.256416534904011,
+          "offdiagonal_cosine": 0.09226248965836312,
+          "cosine_valid_samples": 192,
+          "cosine_excluded_zero_norm_samples": 0
+        },
+        {
+          "batch": 1,
+          "condition": "wood",
+          "input_sha256": "7f88ae1b2f18d03329c923330becff8aa54ebb28e05990157418ef7d07518068",
+          "sample_count": 192,
+          "coordinate_std": [
+            53.1649233180775,
+            44.937770874876485,
+            48.59367470786606,
+            50.24539956774092,
+            51.42882009142423,
+            46.44127995705694,
+            45.37925173280451,
+            51.021904603426755
+          ],
+          "mean_coordinate_std": 48.901628106659174,
+          "min_coordinate_std": 44.937770874876485,
+          "max_coordinate_std": 53.1649233180775,
+          "mean_embedding_norm": 94.84750372578984,
+          "mean_vector_norm": 44.138272278695275,
+          "centered_covariance_eigenvalues": [
+            1853.4155919062025,
+            1918.508845856813,
+            2098.5481995015257,
+            2149.7121602254524,
+            2582.0193371442883,
+            2679.656401823695,
+            2791.1881974273942,
+            3123.036245306674
+          ],
+          "entropy_effective_rank": 7.873945689374306,
+          "offdiagonal_cosine": 0.041604748262187664,
+          "cosine_valid_samples": 192,
+          "cosine_excluded_zero_norm_samples": 0
+        },
+        {
+          "batch": 2,
+          "condition": "wood",
+          "input_sha256": "0b5f5ed0c7d9c3623b494625889f5cb572c4f263d83b5511ded176234adfba34",
+          "sample_count": 192,
+          "coordinate_std": [
+            47.53594081524246,
+            45.307674967047014,
+            44.765639293329315,
+            45.7203954000983,
+            43.371823776679946,
+            44.51367811587379,
+            45.64371764399585,
+            49.242618717531286
+          ],
+          "mean_coordinate_std": 45.762686091224744,
+          "min_coordinate_std": 43.371823776679946,
+          "max_coordinate_std": 49.242618717531286,
+          "mean_embedding_norm": 82.4470859777152,
+          "mean_vector_norm": 38.35806372439022,
+          "centered_covariance_eigenvalues": [
+            1302.3217727718722,
+            1601.8914429863162,
+            1704.6204239563501,
+            1905.2055748973416,
+            2296.4868791509025,
+            2453.7955336465134,
+            2573.692373101376,
+            2939.5211921249247
+          ],
+          "entropy_effective_rank": 7.753539726254715,
+          "offdiagonal_cosine": 0.038305338097699954,
+          "cosine_valid_samples": 192,
+          "cosine_excluded_zero_norm_samples": 0
+        }
+      ]
+    },
+    "wood_epi_epoch3": {
+      "checkpoint": "<scratch>/epiwm-motionjepa-runs/diagnostics/pusht-authorwood-diffepi-upward-20261208/50p0/full/2026-12-14_14-57_pusht_sigreg_diffepi_authorwood_wood_diffimg/checkpoints/checkpoints/pretrained_epoch_0003/weights.pt",
+      "sha256": "ff5e729cb8178d6018eb667c18c39e8b109d69d7163816239e15b59c479f3418",
+      "rows": [
+        {
+          "batch": 0,
+          "condition": "wood",
+          "input_sha256": "28bbad6e875ea62a6de6e88fd0e34632660d5ad64005b97852f34f6dcbe5768a",
+          "sample_count": 192,
+          "coordinate_std": [
+            72.11934357026658,
+            82.82038059268626,
+            70.49391570044517,
+            63.78780524581487,
+            63.48878145658722,
+            67.64236625377936,
+            76.09447967822501,
+            75.05320795724161
+          ],
+          "mean_coordinate_std": 71.43753505688076,
+          "min_coordinate_std": 63.48878145658722,
+          "max_coordinate_std": 82.82038059268626,
+          "mean_embedding_norm": 198.4987258096466,
+          "mean_vector_norm": 32.08448338487765,
+          "centered_covariance_eigenvalues": [
+            2341.742874709972,
+            2953.9049648680916,
+            3506.1899673087037,
+            4110.490906193714,
+            5114.380136005813,
+            5837.806416389588,
+            8095.094124233602,
+            9168.750963099039
+          ],
+          "entropy_effective_rank": 7.266475916581383,
+          "offdiagonal_cosine": 0.021166342936399487,
+          "cosine_valid_samples": 192,
+          "cosine_excluded_zero_norm_samples": 0
+        },
+        {
+          "batch": 1,
+          "condition": "wood",
+          "input_sha256": "7f88ae1b2f18d03329c923330becff8aa54ebb28e05990157418ef7d07518068",
+          "sample_count": 192,
+          "coordinate_std": [
+            62.934874807935586,
+            80.97481675432113,
+            70.00116861951591,
+            67.43013517931439,
+            67.51337854123352,
+            71.45314008404893,
+            71.9768966805851,
+            76.33913492217276
+          ],
+          "mean_coordinate_std": 71.07794319864092,
+          "min_coordinate_std": 62.934874807935586,
+          "max_coordinate_std": 80.97481675432113,
+          "mean_embedding_norm": 196.1795809489061,
+          "mean_vector_norm": 27.878814245744906,
+          "centered_covariance_eigenvalues": [
+            2032.007379840052,
+            2247.366017002813,
+            2977.5381966982313,
+            3414.3651388213084,
+            3967.499082805546,
+            5559.653204453514,
+            9006.56801032634,
+            11431.65381029305
+          ],
+          "entropy_effective_rank": 6.6826238390666335,
+          "offdiagonal_cosine": 0.008187311651538201,
+          "cosine_valid_samples": 192,
+          "cosine_excluded_zero_norm_samples": 0
+        },
+        {
+          "batch": 2,
+          "condition": "wood",
+          "input_sha256": "0b5f5ed0c7d9c3623b494625889f5cb572c4f263d83b5511ded176234adfba34",
+          "sample_count": 192,
+          "coordinate_std": [
+            61.09643848714487,
+            75.89465487490516,
+            67.29983914288381,
+            61.6203023539208,
+            59.831883294334595,
+            75.03432829035022,
+            72.99902710498002,
+            70.38741727874671
+          ],
+          "mean_coordinate_std": 68.02048635340827,
+          "min_coordinate_std": 59.831883294334595,
+          "max_coordinate_std": 75.89465487490516,
+          "mean_embedding_norm": 187.33080142173472,
+          "mean_vector_norm": 28.431612732682595,
+          "centered_covariance_eigenvalues": [
+            1578.9702253961061,
+            1811.3783824666955,
+            2451.928543742805,
+            3148.332053766777,
+            3971.6771339287675,
+            4486.414797113002,
+            7755.194786267826,
+            12108.458672536066
+          ],
+          "entropy_effective_rank": 6.379566257980738,
+          "offdiagonal_cosine": 0.020762817451657395,
+          "cosine_valid_samples": 192,
+          "cosine_excluded_zero_norm_samples": 0
+        }
+      ]
+    },
+    "matched_sigreg_epoch3": {
+      "checkpoint": "<scratch>/epiwm-motionjepa-runs/diagnostics/pusht-positive-controls-20261129/full/2026-11-29_18-33_pusht_sigreg_both_control_wood_diffimg/checkpoints/checkpoints/pretrained_epoch_0003/weights.pt",
+      "sha256": "da3609821ba224b909decfb3e403972f32136d318d1337f84f65043275a2e593",
+      "rows": [
+        {
+          "batch": 0,
+          "condition": "wood",
+          "input_sha256": "28bbad6e875ea62a6de6e88fd0e34632660d5ad64005b97852f34f6dcbe5768a",
+          "sample_count": 192,
+          "coordinate_std": [
+            0.9483742323173671,
+            0.9177404793217891,
+            0.986940290028999,
+            1.064959761060054,
+            0.9507104131016769,
+            1.054636435648959,
+            0.9949482108359672,
+            1.0032491421658947
+          ],
+          "mean_coordinate_std": 0.9901948705600883,
+          "min_coordinate_std": 0.9177404793217891,
+          "max_coordinate_std": 1.064959761060054,
+          "mean_embedding_norm": 2.7860649782105065,
+          "mean_vector_norm": 0.3841233591203732,
+          "centered_covariance_eigenvalues": [
+            0.6080473642101516,
+            0.7122899245729571,
+            0.8261503271649433,
+            0.9145627492276672,
+            1.1047495577613156,
+            1.114349813007413,
+            1.1759357722904686,
+            1.4063052769146354
+          ],
+          "entropy_effective_rank": 7.746094335868569,
+          "offdiagonal_cosine": 0.013347758451636946,
+          "cosine_valid_samples": 192,
+          "cosine_excluded_zero_norm_samples": 0
+        },
+        {
+          "batch": 1,
+          "condition": "wood",
+          "input_sha256": "7f88ae1b2f18d03329c923330becff8aa54ebb28e05990157418ef7d07518068",
+          "sample_count": 192,
+          "coordinate_std": [
+            1.0148995880421263,
+            1.0275162332157175,
+            1.097387879332919,
+            0.9963415091613504,
+            1.016555400039884,
+            0.9951878160628138,
+            1.0070969342319918,
+            1.0695754250078462
+          ],
+          "mean_coordinate_std": 1.0280700981368311,
+          "min_coordinate_std": 0.9951878160628138,
+          "max_coordinate_std": 1.097387879332919,
+          "mean_embedding_norm": 2.8933103392512196,
+          "mean_vector_norm": 0.27070374407254066,
+          "centered_covariance_eigenvalues": [
+            0.5220670613982434,
+            0.7652311342727833,
+            0.8459711426451992,
+            0.9709877802890421,
+            1.1614021917677169,
+            1.2172530271921636,
+            1.4327497166534868,
+            1.5491247850062924
+          ],
+          "entropy_effective_rank": 7.618033455386213,
+          "offdiagonal_cosine": 0.004034784272278959,
+          "cosine_valid_samples": 192,
+          "cosine_excluded_zero_norm_samples": 0
+        },
+        {
+          "batch": 2,
+          "condition": "wood",
+          "input_sha256": "0b5f5ed0c7d9c3623b494625889f5cb572c4f263d83b5511ded176234adfba34",
+          "sample_count": 192,
+          "coordinate_std": [
+            1.0262808407937685,
+            1.0155162913372002,
+            0.9597631608427325,
+            0.8719352032698728,
+            1.0700614595584033,
+            0.9541102408995562,
+            0.880997456293783,
+            1.0197993520248219
+          ],
+          "mean_coordinate_std": 0.9748080006275173,
+          "min_coordinate_std": 0.8719352032698728,
+          "max_coordinate_std": 1.0700614595584033,
+          "mean_embedding_norm": 2.7290816632987274,
+          "mean_vector_norm": 0.19396054014338018,
+          "centered_covariance_eigenvalues": [
+            0.5631052599458525,
+            0.7120632876463096,
+            0.7674761370709028,
+            0.8491998072900125,
+            0.9772493340903272,
+            1.0754087543441146,
+            1.291112174461253,
+            1.4018323863229938
+          ],
+          "entropy_effective_rank": 7.685624939414154,
+          "offdiagonal_cosine": 0.0004088390710211461,
+          "cosine_valid_samples": 192,
+          "cosine_excluded_zero_norm_samples": 0
+        }
+      ]
+    }
+  }
+}

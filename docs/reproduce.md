@@ -25,7 +25,7 @@ export LOCAL_DATASET_DIR="$STABLEWM_HOME/datasets"
 
 Get `pusht_expert_train.h5` from the [dataset release](https://huggingface.co/datasets/quentinll/lewm-pusht/tree/main) and put it in `$STABLEWM_HOME/datasets/`. The extracted file used here is 46,300,921,856 bytes and has SHA-256 `b6ebd9ac94bbe9e383f6e7a9cd92d74e9aa665ea57b758ed3717b0ee7df8d4fb`. Leave room for the compressed file, extraction, and training outputs. Run from the upstream checkout so the authors' asset paths resolve.
 
-The [recorded BF16 parity check](../results/sigreg-wrapper-parity.json) compared the original experiment wrapper with the authors’ forward pass. The loss terms matched and the full pre-clipping gradient differed by about $5.7 \times 10^{-6}$ in relative L2. The scheduled first update had zero learning rate. A supplemental nonzero-learning-rate update had relative L2 difference below $10^{-4}$.
+The [recorded BF16 parity check](../results/diagnostics/sigreg-wrapper-parity.json) compared the original experiment wrapper with the authors’ forward pass. The loss terms matched and the full pre-clipping gradient differed by about $5.7 \times 10^{-6}$ in relative L2. The scheduled first update had zero learning rate. A supplemental nonzero-learning-rate update had relative L2 difference below $10^{-4}$.
 
 ## Train
 
@@ -47,7 +47,7 @@ for regularizer in sigreg epi; do
 done
 ```
 
-Use `PUSHT_BACKGROUND=clean` for the clean difference-Epi control with its own output directory. The adapter covers the difference-branch comparison with frame SIGReg fixed. The frame-Epi variants in the README are available here as saved outcomes.
+Use `PUSHT_BACKGROUND=clean` for the clean difference-Epi control with its own output directory. The adapter covers the difference-branch comparison with frame SIGReg fixed. Use the frame configs below for the separate frame-Epi recipes.
 
 ## Evaluate
 
@@ -57,10 +57,33 @@ Point to the upstream export's `weights.pt` (next to its `config.json`). Use a d
 export PUSHT_CHECKPOINT=/absolute/path/to/exported/weights.pt
 export PUSHT_EVAL_OUTPUT="$STABLEWM_HOME/eval-wood-epi"
 export PUSHT_BACKGROUND=wood
-SMOKE_EVAL=1 python "$PORTFOLIO/src/evaluate.py"
-EPOCH=10 python "$PORTFOLIO/src/evaluate.py"
+SMOKE_EVAL=1 python "$PORTFOLIO/src/eval_cem.py"
+EPOCH=10 python "$PORTFOLIO/src/eval_cem.py"
 ```
 
 The full evaluator checks the 250 dataset rows, start indices, and reset seeds against the saved baseline. The goal offset is 25 steps and the evaluation budget is 50. CEM uses a five-model-step horizon with five actions per block, 300 sampled sequences, 30 elites, and 30 optimization iterations. The audit checks the action normalization against the dataset and confirms the same crop is applied to inputs and goals. Select `PUSHT_BACKGROUND=clean` to run the same physical tasks with clean images.
 
 Training and evaluation used GPU-tested experiment code. The standalone adapters in this repo were syntax-checked and checked against the upstream source. Their GPU integration can be checked with the smoke commands above. Train checkpoints with the steps above and download the PushT dataset from its original release.
+
+## Run a saved configuration
+
+From the upstream checkout with the environment above, run:
+
+```bash
+export MOTION_JEPA_LOG_ROOT="$STABLEWM_HOME/runs/hybrid"
+python "$PORTFOLIO/src/train.py" --config "$PORTFOLIO/configs/hybrid.yaml"
+```
+
+The three-epoch configs stop training after the third epoch, with the ten-epoch scheduler intact. The hybrid adds 0.1 times the native difference SIGReg contribution. Early batches and every 10,000th training batch include a weighted Diff-Epi gradient measurement before clipping. Use EPOCH=3 when evaluating the resulting checkpoint.
+
+The frame configurations call the original experiment wrappers. For the epoch-2 replay set PUSHT_FRAME_EPI_RUN to the original run directory, PUSHT_RESUME_CHECKPOINT to its epoch-2 resume checkpoint, and CAUSAL_OUT to a new output directory. An uninterrupted run and a resumed run can differ when the resume checkpoint lacks RNG state.
+
+## Run checkpoint diagnostics
+
+Set PUSHT_TRAIN_CONFIG to the training run's config.yaml and DIAGNOSTIC_OUTPUT to a writable output directory. Use the same upstream checkout and dataset as evaluation.
+
+- Set PUSHT_EPI_EPOCH10 and PUSHT_SIGREG_EPOCH10 to the exported weights for the historical comparator pair. Run diagnostics/state_probe.py, diagnostics/rollout_eval.py, or diagnostics/wood_swap.py. These commands share frame extraction and write frame-checks.json.
+- Set PUSHT_EPI_EPOCH2 as well and run diagnostics/difference_probe.py to fit the signed state-delta probe. The probe episode split is disjoint even though the world model trained on a clip split.
+- For diagnostics/geometry_and_grads.py set PUSHT_FIXED_BATCHES to the saved PyTorch batch list with pixels and episode_idx. Set PUSHT_GEOMETRY_CHECKPOINTS to a JSON object mapping model labels to exported weights. Optionally supply PUSHT_TRAIN_AUDIT to extract weighted losses and gradient samples from the training audit.
+
+The diagnostic code requires CUDA and external checkpoints and batches. The recorded metric JSONs are available without those assets.

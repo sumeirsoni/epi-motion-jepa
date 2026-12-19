@@ -1,0 +1,2 @@
+entrypoint: frame_epi_train.py
+FRAME_EPI_METHOD: frame_epi

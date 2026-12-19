@@ -1,0 +1,1 @@
+entrypoint: train_clean_frame_observer.py

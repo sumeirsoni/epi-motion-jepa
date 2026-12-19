@@ -1,0 +1,513 @@
+{
+  "method": {
+    "features": "actual model.encode_diff 8-D; FP32 eval mode; 112x112 same-crop frame differences; 5 source control steps apart",
+    "labels": "Raw HDF5 state differences, agent x/y and T x/y in 512-canvas coordinates and T angle radians wrapped [-pi,pi); no action inputs or normalization inversion needed because raw state is loaded",
+    "split": "90 probe-train and 30 probe-validation episodes, disjoint before sampling; all selected clips are in the original seed-3072 world-model random clip training subset. Original split is clip-level, not episode-level: probe validation episodes are not held out from world-model training.",
+    "ridge": "alpha=1 prespecified, standardize 8 feature dimensions and 5 targets using probe-train data only, invert predictions for physical MSE",
+    "metrics": "R2 per target and uniform mean; MSE separately per position coordinate (canvas units squared) and angle (radians squared); standardized aggregate MSE is mean across all targets and heldout samples after division by train target std. 1000 episode bootstrap resamples for each R2.",
+    "preprocessing": "Authors ImageNet preprocessing and wood augmentation. Episode crop consistent for the four clip frames; common input tensors reused for all models.",
+    "limits": "Linear decodability does not exclude nonlinear information; success does not establish isotropy or explain planner behavior."
+  },
+  "sample_counts": {
+    "train_clips": 1080,
+    "test_clips": 360,
+    "train_differences": 3240,
+    "test_differences": 1080,
+    "train_episodes": 90,
+    "test_episodes": 30
+  },
+  "target_names": [
+    "agent_dx",
+    "agent_dy",
+    "block_dx",
+    "block_dy",
+    "block_dangle"
+  ],
+  "train_target_mean": [
+    -2.129938602741854,
+    3.057576695194951,
+    0.8803551775437815,
+    -1.3041276036957163,
+    -0.008135820943632244
+  ],
+  "train_target_std": [
+    35.53448208642638,
+    36.531717291801534,
+    10.620174389134851,
+    12.144474904872688,
+    0.1663502369979114
+  ],
+  "validation_target_variance": [
+    1301.5015212808273,
+    1380.4411744993356,
+    82.71946703003077,
+    70.06215023600066,
+    0.016090227146982182
+  ],
+  "validation_block_moving_count": 529,
+  "selected_train_episodes": [
+    5048,
+    5334,
+    16551,
+    5983,
+    9276,
+    11488,
+    15934,
+    5556,
+    3362,
+    16098,
+    3905,
+    17635,
+    8888,
+    5887,
+    8634,
+    17274,
+    14352,
+    14288,
+    6984,
+    7937,
+    12382,
+    12234,
+    3873,
+    16553,
+    11050,
+    9836,
+    17886,
+    15942,
+    3476,
+    10763,
+    3175,
+    17409,
+    11441,
+    8798,
+    11348,
+    7470,
+    10157,
+    10437,
+    12462,
+    11826,
+    12968,
+    8310,
+    17856,
+    5497,
+    11206,
+    4328,
+    6506,
+    11887,
+    2702,
+    4331,
+    8016,
+    10476,
+    3974,
+    14083,
+    15775,
+    9134,
+    5984,
+    17505,
+    10721,
+    8764,
+    10317,
+    10124,
+    2683,
+    2801,
+    2442,
+    1798,
+    6218,
+    9399,
+    5550,
+    1723,
+    12507,
+    14312,
+    11378,
+    16071,
+    2604,
+    13849,
+    4005,
+    4398,
+    3825,
+    6586,
+    3764,
+    15156,
+    630,
+    11328,
+    16435,
+    8270,
+    9802,
+    4788,
+    12097,
+    14394
+  ],
+  "selected_test_episodes": [
+    10486,
+    12574,
+    10364,
+    18458,
+    7895,
+    16994,
+    1175,
+    18114,
+    12010,
+    6917,
+    8513,
+    16433,
+    3278,
+    9467,
+    3457,
+    6126,
+    6355,
+    2402,
+    2712,
+    237,
+    12194,
+    18386,
+    6806,
+    6945,
+    2054,
+    9570,
+    5082,
+    16331,
+    16246,
+    10205
+  ],
+  "input_sha256": "29fc307380296b61253b548275c23e77e0efa123ded3a7d422138ec9033d8d8b",
+  "render_alignment": [
+    {
+      "row": 631435,
+      "episode": 5048,
+      "same_mae": 1.9976549213435375,
+      "previous5_mae": 2.4725831738945576,
+      "next5_mae": 2.4992493090986394
+    },
+    {
+      "row": 631428,
+      "episode": 5048,
+      "same_mae": 1.9875239158163265,
+      "previous5_mae": 3.443379304846939,
+      "next5_mae": 2.4005567070578233
+    },
+    {
+      "row": 631361,
+      "episode": 5048,
+      "same_mae": 2.262682025935374,
+      "previous5_mae": 4.8119818239795915,
+      "next5_mae": 6.246153539540816
+    },
+    {
+      "row": 631363,
+      "episode": 5048,
+      "same_mae": 2.2660568133503403,
+      "previous5_mae": 5.8888246704931975,
+      "next5_mae": 5.6727386267006805
+    },
+    {
+      "row": 631345,
+      "episode": 5048,
+      "same_mae": 2.302435427295918,
+      "previous5_mae": 2.8773583652210886,
+      "next5_mae": 2.8665497448979593
+    },
+    {
+      "row": 631360,
+      "episode": 5048,
+      "same_mae": 2.287806919642857,
+      "previous5_mae": 3.9278207376700682,
+      "next5_mae": 6.405366443452381
+    },
+    {
+      "row": 631387,
+      "episode": 5048,
+      "same_mae": 2.2502923044217686,
+      "previous5_mae": 2.2502923044217686,
+      "next5_mae": 2.529110863095238
+    },
+    {
+      "row": 631462,
+      "episode": 5048,
+      "same_mae": 1.9911445046768708,
+      "previous5_mae": 3.479777848639456,
+      "next5_mae": 2.3653805272108843
+    },
+    {
+      "row": 631413,
+      "episode": 5048,
+      "same_mae": 2.2887436224489797,
+      "previous5_mae": 2.863752923044218,
+      "next5_mae": 4.287414965986395
+    },
+    {
+      "row": 631334,
+      "episode": 5048,
+      "same_mae": 2.2969148596938775,
+      "previous5_mae": 2.9004570578231292,
+      "next5_mae": 2.884293951955782
+    },
+    {
+      "row": 631439,
+      "episode": 5048,
+      "same_mae": 1.7925502232142858,
+      "previous5_mae": 2.1853940795068025,
+      "next5_mae": 2.3507055165816326
+    },
+    {
+      "row": 631473,
+      "episode": 5048,
+      "same_mae": 2.2774301126700682,
+      "previous5_mae": 5.062167835884353,
+      "next5_mae": 6.14739450467687
+    }
+  ],
+  "results": {
+    "epi2": {
+      "checkpoint_sha256": "96c2ee4e01a9f5c3c6509fc9212c6c839121474fe299b5dcc6771773a1b6e184",
+      "r2": [
+        -0.00915486668612675,
+        -0.0029685710145450628,
+        -0.13987306012754308,
+        -0.008609450811720487,
+        -0.09704142574351704
+      ],
+      "mse_physical": [
+        1313.4165941999443,
+        1384.539112157239,
+        94.28969201564058,
+        70.66534687222088,
+        0.017651645729862376
+      ],
+      "uniform_mean_r2": -0.05152947487669048,
+      "standardized_aggregate_mse": 0.8061209133511781,
+      "episode_bootstrap_r2_95": [
+        [
+          -0.030624090607654513,
+          -0.002328959807388876
+        ],
+        [
+          -0.02364981221420919,
+          0.005654053087348093
+        ],
+        [
+          -0.2447290502416928,
+          -0.07518079456562453
+        ],
+        [
+          -0.10545600240137445,
+          0.04135397127871652
+        ],
+        [
+          -0.22290696829258652,
+          -0.020904090779548884
+        ]
+      ],
+      "train_feature_std": [
+        2.326388548023209,
+        3.3359962257692173,
+        2.556377722803921,
+        2.1441777392647583,
+        2.6869680162923895,
+        2.4251414176849058,
+        2.455425050716999,
+        1.7003151721209273
+      ],
+      "train_feature_cov_eigenvalues": [
+        1.0356807016342535,
+        1.9624722450470502,
+        2.033444071722262,
+        2.8043986957766673,
+        5.259047949301923,
+        7.048886278361709,
+        9.05741020573464,
+        20.493471466930437
+      ],
+      "train_feature_cov_rank": 8,
+      "ridge_alpha": 1.0,
+      "moving_block_threshold": {
+        "translation_canvas_units": 1.0,
+        "angle_radians": 0.01
+      },
+      "moving_block_count": 529,
+      "moving_block_r2": [
+        -0.03542360232542707,
+        -0.020266802487320934,
+        -0.1384273217308658,
+        -0.01927633173507215,
+        -0.1343959457669064
+      ],
+      "moving_block_mse_physical": [
+        549.7918197577105,
+        536.5140649124753,
+        192.09833148593083,
+        143.217749836166,
+        0.03597049946459747
+      ],
+      "naive_mixed_unit_mse": 572.5856793781549,
+      "translation_only_mse_canvas_units_squared": 715.7276863112611
+    },
+    "epi10": {
+      "checkpoint_sha256": "8f25605b3af60d3e1fd4d9f601d07d456c126d74d0341da5dbbda0e6e23d65dc",
+      "r2": [
+        3.486457047296998e-05,
+        -0.004875329801951711,
+        -0.035387759282707654,
+        0.012875393051459127,
+        -0.09098371562529617
+      ],
+      "mse_physical": [
+        1301.4561449893179,
+        1387.1712804972135,
+        85.64672361728337,
+        69.16007251368177,
+        0.01755417579806963
+      ],
+      "uniform_mean_r2": -0.023667309417604688,
+      "standardized_aggregate_mse": 0.7865492518804245,
+      "episode_bootstrap_r2_95": [
+        [
+          -0.02070533986926084,
+          0.0069969996198168205
+        ],
+        [
+          -0.027743976437811974,
+          0.0037700668773769336
+        ],
+        [
+          -0.12488777840571548,
+          0.002707929610149953
+        ],
+        [
+          -0.06809088804945049,
+          0.054673152194435005
+        ],
+        [
+          -0.22324845231905657,
+          -0.014132273620572046
+        ]
+      ],
+      "train_feature_std": [
+        1.2810776629589453,
+        1.6602775253329742,
+        1.5851279325653282,
+        1.1988128848115644,
+        1.687979347005741,
+        1.342671279970292,
+        1.2592888115448637,
+        0.9387797694048307
+      ],
+      "train_feature_cov_eigenvalues": [
+        0.4569077614112973,
+        0.6309260158526195,
+        0.858090457387813,
+        1.3385981429572862,
+        1.6454302602016706,
+        2.0770288701566675,
+        2.526754991380384,
+        5.9328840440003034
+      ],
+      "train_feature_cov_rank": 8,
+      "ridge_alpha": 1.0,
+      "moving_block_threshold": {
+        "translation_canvas_units": 1.0,
+        "angle_radians": 0.01
+      },
+      "moving_block_count": 529,
+      "moving_block_r2": [
+        0.0007027792073616146,
+        -0.012703138920776125,
+        -0.029490730243233898,
+        0.007671265302838126,
+        -0.1273874095550267
+      ],
+      "moving_block_mse_physical": [
+        530.6093431369673,
+        532.5366622607138,
+        173.71636097004247,
+        139.4313632684611,
+        0.035748266170307436
+      ],
+      "naive_mixed_unit_mse": 568.6903551586589,
+      "translation_only_mse_canvas_units_squared": 710.8585554043741
+    },
+    "sigreg10": {
+      "checkpoint_sha256": "2c934477cecb8567307702eead65168e9be93d3cf56238413e0ffef6df016aa8",
+      "r2": [
+        -0.005372853818232937,
+        0.027165236478610688,
+        0.06977099316008617,
+        0.19196690365502245,
+        -0.134733619385756
+      ],
+      "mse_physical": [
+        1308.494298698877,
+        1342.9411635492502,
+        76.94804766167252,
+        56.61253619178262,
+        0.01825812168723404
+      ],
+      "uniform_mean_r2": 0.02975933201794607,
+      "standardized_aggregate_mse": 0.7536835813292518,
+      "episode_bootstrap_r2_95": [
+        [
+          -0.04994814984205308,
+          0.03166916260125119
+        ],
+        [
+          -0.014131585422265723,
+          0.060189877502834846
+        ],
+        [
+          -0.09462115400042663,
+          0.15678061765879311
+        ],
+        [
+          0.018778036048820942,
+          0.3075363838915904
+        ],
+        [
+          -0.3192646351110878,
+          -0.017637818029637244
+        ]
+      ],
+      "train_feature_std": [
+        1.0630217421631079,
+        1.0127412237127855,
+        0.9322734473247596,
+        0.9260848641659206,
+        0.9583355935227219,
+        0.9544245437067888,
+        0.9831042151248495,
+        0.9227538938425067
+      ],
+      "train_feature_cov_eigenvalues": [
+        0.7482497274246058,
+        0.790199427393552,
+        0.844242366780141,
+        0.9023266015783312,
+        0.9416364880509503,
+        1.024636443838242,
+        1.131324539451463,
+        1.1471133380656988
+      ],
+      "train_feature_cov_rank": 8,
+      "ridge_alpha": 1.0,
+      "moving_block_threshold": {
+        "translation_canvas_units": 1.0,
+        "angle_radians": 0.01
+      },
+      "moving_block_count": 529,
+      "moving_block_r2": [
+        0.04334517021209028,
+        0.18879017990580393,
+        0.1747647305289567,
+        0.32558631558602424,
+        -0.15475356290887787
+      ],
+      "moving_block_mse_physical": [
+        507.9669794737705,
+        426.58006417009096,
+        139.25027564140538,
+        94.761358949707,
+        0.0366160180414562
+      ],
+      "naive_mixed_unit_mse": 557.0028608446539,
+      "translation_only_mse_canvas_units_squared": 696.2490115253955
+    }
+  }
+}

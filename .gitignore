@@ -6,3 +6,13 @@ outputs/
 *.pt
 *.h5
 *.h5.zst
+*.tar.gz
+*.log
+*.npz
+*.pyc
+.env*
+.cache/
+datasets/
+tensorboard/
+checkpoints/
+.DS_Store
